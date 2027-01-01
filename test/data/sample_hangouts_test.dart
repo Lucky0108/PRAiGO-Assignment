@@ -17,7 +17,10 @@ void main() {
       final past = all.where((h) => !upcoming(h, at)).toList();
 
       expect(next.length, greaterThanOrEqualTo(4));
-      expect(next.every((h) => h.startsAt.difference(at) <= feedWindow), isTrue);
+      expect(
+        next.every((h) => h.startsAt.difference(at) <= feedWindow),
+        isTrue,
+      );
       expect(next.any((h) => h.spotsLeft == 0), isTrue, reason: 'one full');
       expect(next.any((h) => h.spotsLeft == 1), isTrue, reason: 'one nearly');
       expect(next.map((h) => h.title).toSet(), hasLength(next.length));

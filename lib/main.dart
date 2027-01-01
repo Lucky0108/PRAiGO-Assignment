@@ -1,3 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(const MaterialApp());
+import 'app.dart';
+
+void main() => runApp(const ProviderScope(child: CampusHangoutsApp()));

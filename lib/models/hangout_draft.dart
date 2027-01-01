@@ -31,8 +31,7 @@ class HangoutDraft {
     return null;
   }
 
-  String? get placeError =>
-      place.trim().isEmpty ? 'Say where to meet' : null;
+  String? get placeError => place.trim().isEmpty ? 'Say where to meet' : null;
 
   String? startError(DateTime now) {
     if (!startsAt.isAfter(now)) return 'That time has passed. Pick a later one';

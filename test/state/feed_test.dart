@@ -35,19 +35,27 @@ void main() {
 
   group('your plans', () {
     test('has only hangouts you are in, soonest first', () {
-      final plans = plansOf([
-        hangout(id: 'b', startsIn: minute * 60, going: [me]),
-        hangout(id: 'a', startsIn: minute * 20, going: [priya, me]),
-        hangout(id: 'notMine'),
-      ], me, now);
+      final plans = plansOf(
+        [
+          hangout(id: 'b', startsIn: minute * 60, going: [me]),
+          hangout(id: 'a', startsIn: minute * 20, going: [priya, me]),
+          hangout(id: 'notMine'),
+        ],
+        me,
+        now,
+      );
       expect(ids(plans), ['a', 'b']);
     });
 
     test('keeps a plan for 30 minutes after it starts, for latecomers', () {
-      final plans = plansOf([
-        hangout(id: 'recent', startsIn: minute * -29, going: [me]),
-        hangout(id: 'over', startsIn: minute * -30, going: [me]),
-      ], me, now);
+      final plans = plansOf(
+        [
+          hangout(id: 'recent', startsIn: minute * -29, going: [me]),
+          hangout(id: 'over', startsIn: minute * -30, going: [me]),
+        ],
+        me,
+        now,
+      );
       expect(ids(plans), ['recent']);
     });
   });
