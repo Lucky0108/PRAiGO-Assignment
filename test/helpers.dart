@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:campus_hangouts/data/hangout_store.dart';
 import 'package:campus_hangouts/models/hangout.dart';
 
 /// A fixed "now" so no test depends on the real clock.
@@ -24,4 +27,23 @@ Hangout hangout({
     maxPeople: maxPeople,
     going: going,
   );
+}
+
+/// Keeps hangouts in memory and can pretend that saving is slow.
+class FakeStore implements HangoutStore {
+  FakeStore(this.saved);
+
+  List<Hangout>? saved;
+  int saveCount = 0;
+  bool holdSaves = false;
+
+  @override
+  Future<List<Hangout>?> load() async => saved;
+
+  @override
+  Future<void> save(List<Hangout> hangouts) async {
+    if (holdSaves) await Completer<void>().future;
+    saved = hangouts;
+    saveCount++;
+  }
 }
