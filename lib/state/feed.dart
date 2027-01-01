@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/hangout.dart';
 import '../models/hangout_draft.dart';
+import '../models/vibe.dart';
 import 'hangouts_notifier.dart';
 import 'providers.dart';
 
@@ -12,6 +13,20 @@ final feedProvider = Provider<List<Hangout>>((ref) {
   final hangouts = ref.watch(hangoutsProvider).value ?? const [];
   return feedOf(hangouts, ref.watch(nowProvider));
 });
+
+/// The kind of plan the student wants to see, or null for everything.
+final feedFilterProvider = NotifierProvider<FeedFilter, Vibe?>(FeedFilter.new);
+
+class FeedFilter extends Notifier<Vibe?> {
+  @override
+  Vibe? build() => null;
+
+  void show(Vibe? vibe) => state = vibe;
+}
+
+final filteredFeedProvider = Provider<List<Hangout>>(
+  (ref) => filterFeed(ref.watch(feedProvider), ref.watch(feedFilterProvider)),
+);
 
 final plansProvider = Provider<List<Hangout>>((ref) {
   final hangouts = ref.watch(hangoutsProvider).value ?? const [];
@@ -41,6 +56,11 @@ List<Hangout> feedOf(List<Hangout> hangouts, DateTime now) {
       .toList()
     ..sort(compareForFeed);
 }
+
+/// Only the plans of one kind, or all of them when [vibe] is null.
+List<Hangout> filterFeed(List<Hangout> feed, Vibe? vibe) => vibe == null
+    ? feed
+    : feed.where((hangout) => vibeOf(hangout.title) == vibe).toList();
 
 /// What [me] is going to, including anything that started a moment ago.
 List<Hangout> plansOf(List<Hangout> hangouts, Student me, DateTime now) {

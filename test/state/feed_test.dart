@@ -1,5 +1,6 @@
 import 'package:campus_hangouts/models/hangout.dart';
 import 'package:campus_hangouts/models/hangout_draft.dart';
+import 'package:campus_hangouts/models/vibe.dart';
 import 'package:campus_hangouts/state/feed.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,6 +31,21 @@ void main() {
     test('still shows full hangouts, since a spot may open up', () {
       final full = hangout(maxPeople: 2, going: [priya, arjun]);
       expect(ids(feedOf([full], now)), ['chai']);
+    });
+  });
+
+  group('filtering the feed', () {
+    final feed = [
+      hangout(id: 'food', title: 'Chai break'),
+      hangout(id: 'sport', title: 'Frisbee'),
+    ];
+
+    test('no filter shows everything', () {
+      expect(ids(filterFeed(feed, null)), ['food', 'sport']);
+    });
+
+    test('a filter shows only that kind of plan', () {
+      expect(ids(filterFeed(feed, Vibe.sport)), ['sport']);
     });
   });
 
