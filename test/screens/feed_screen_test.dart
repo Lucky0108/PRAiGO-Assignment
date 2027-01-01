@@ -93,6 +93,36 @@ void main() {
     expect(find.text('Chai break'), findsNothing);
   });
 
+  testWidgets('a filter narrows the feed to one kind of plan', (tester) async {
+    await openApp(tester, [
+      hangout(title: 'Chai break'),
+      hangout(id: 'frisbee', title: 'Frisbee'),
+    ]);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Sport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chai break'), findsNothing);
+    expect(find.text('Frisbee'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chai break'), findsOneWidget);
+  });
+
+  testWidgets('tapping a card shows who is going', (tester) async {
+    await openApp(tester, [
+      hangout(going: [priya, arjun]),
+    ]);
+
+    await tester.tap(find.text('Chai break'));
+    await tester.pumpAndSettle();
+
+    expect(find.text("Who's going"), findsOneWidget);
+    expect(find.text('Priya'), findsOneWidget);
+    expect(find.text('Arjun'), findsOneWidget);
+    expect(find.text('Host'), findsOneWidget);
+  });
+
   testWidgets('nothing overflows with long words and large text', (
     tester,
   ) async {

@@ -5,6 +5,9 @@ import '../models/hangout_draft.dart';
 import '../state/feed.dart';
 import '../state/hangouts_notifier.dart';
 import '../state/providers.dart';
+import '../widgets/poster.dart';
+import '../widgets/seats.dart';
+import '../widgets/time_label.dart';
 
 /// The form for starting a hangout.
 ///
@@ -74,6 +77,8 @@ class _CreateHangoutScreenState extends ConsumerState<CreateHangoutScreen> {
       return;
     }
     setState(() => _posting = true);
+    // Otherwise a filter could hide the hangout that is being posted.
+    ref.read(feedFilterProvider.notifier).show(null);
     await ref.read(hangoutsProvider.notifier).create(draft);
     if (mounted) Navigator.pop(context);
   }
@@ -95,137 +100,174 @@ class _CreateHangoutScreenState extends ConsumerState<CreateHangoutScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Start a hangout')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _title,
-                onChanged: (_) => setState(() {}),
-                maxLength: maxTitleLength,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: "What's the plan?",
-                  hintText: 'Chai and a break',
-                  counterText: '',
-                  errorText: _showErrors ? draft.titleError : null,
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _place,
-                onChanged: (_) => setState(() {}),
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: 'Where?',
-                  errorText: _showErrors ? draft.placeError : null,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text('Popular this week', style: theme.textTheme.labelMedium),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final place in ref.watch(popularPlacesProvider))
-                    ActionChip(
-                      label: Text(place),
-                      onPressed: () => setState(() => _place.text = place),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _findUs,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'How will they find you? (optional)',
-                  hintText: 'Table by the window',
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Starts at ${TimeOfDay.fromDateTime(_startsAt).format(context)}',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final minutes in _quickMinutes)
-                    ChoiceChip(
-                      label: Text(
-                        minutes < 60 ? '$minutes min' : '${minutes ~/ 60} h',
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _preview(draft),
+                    const SizedBox(height: 24),
+                    TextField(
+                      controller: _title,
+                      onChanged: (_) => setState(() {}),
+                      maxLength: maxTitleLength,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: "What's the plan?",
+                        hintText: 'Chai and a break',
+                        counterText: '',
+                        errorText: _showErrors ? draft.titleError : null,
                       ),
-                      selected: _quickChoice == minutes,
-                      onSelected: (_) => setState(() {
-                        _quickChoice = minutes;
-                        _startsAt = _inMinutes(minutes);
-                      }),
                     ),
-                  ChoiceChip(
-                    label: const Text('Pick a time'),
-                    selected: _quickChoice == null,
-                    onSelected: (_) => _pickTime(),
-                  ),
-                ],
-              ),
-              if (startError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    startError,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.error,
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _place,
+                      onChanged: (_) => setState(() {}),
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        labelText: 'Where?',
+                        errorText: _showErrors ? draft.placeError : null,
+                      ),
                     ),
-                  ),
-                ),
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Up to $_maxPeople people, including you',
+                    const SizedBox(height: 12),
+                    Text(
+                      'Popular this week',
+                      style: theme.textTheme.labelMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final place in ref.watch(popularPlacesProvider))
+                          ActionChip(
+                            label: Text(place),
+                            onPressed: () =>
+                                setState(() => _place.text = place),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _findUs,
+                      onChanged: (_) => setState(() {}),
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'How will they find you? (optional)',
+                        hintText: 'Table by the window',
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Starts at ${TimeOfDay.fromDateTime(_startsAt).format(context)}',
                       style: theme.textTheme.titleMedium,
                     ),
-                  ),
-                  IconButton.outlined(
-                    tooltip: 'Fewer people',
-                    onPressed: _maxPeople > minPeople
-                        ? () => setState(() => _maxPeople--)
-                        : null,
-                    icon: const Icon(Icons.remove),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.outlined(
-                    tooltip: 'More people',
-                    onPressed: _maxPeople < maxPeopleLimit
-                        ? () => setState(() => _maxPeople++)
-                        : null,
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 32),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _posting ? null : _post,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('Post hangout'),
-                  ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final minutes in _quickMinutes)
+                          ChoiceChip(
+                            label: Text(
+                              minutes < 60
+                                  ? '$minutes min'
+                                  : '${minutes ~/ 60} h',
+                            ),
+                            selected: _quickChoice == minutes,
+                            onSelected: (_) => setState(() {
+                              _quickChoice = minutes;
+                              _startsAt = _inMinutes(minutes);
+                            }),
+                          ),
+                        ChoiceChip(
+                          label: const Text('Pick a time'),
+                          selected: _quickChoice == null,
+                          onSelected: (_) => _pickTime(),
+                        ),
+                      ],
+                    ),
+                    if (startError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          startError,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Up to $_maxPeople people, including you',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                        IconButton.outlined(
+                          tooltip: 'Fewer people',
+                          onPressed: _maxPeople > minPeople
+                              ? () => setState(() => _maxPeople--)
+                              : null,
+                          icon: const Icon(Icons.remove),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton.outlined(
+                          tooltip: 'More people',
+                          onPressed: _maxPeople < maxPeopleLimit
+                              ? () => setState(() => _maxPeople++)
+                              : null,
+                          icon: const Icon(Icons.add),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+            // Outside the scrolling part, so it stays above the keyboard.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: _posting ? null : _post,
+                  child: const Text('Post hangout'),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  /// The card other students will see, updated on every keystroke.
+  Widget _preview(HangoutDraft draft) {
+    final me = ref.watch(currentStudentProvider);
+    final title = draft.title.trim();
+    final place = draft.place.trim();
+    final findUs = draft.findUs.trim();
+    return Poster(
+      title: title.isEmpty ? 'Your plan' : title,
+      pictureFrom: title,
+      when: startLabel(draft.startsAt, ref.watch(nowProvider)),
+      clockTime: TimeOfDay.fromDateTime(draft.startsAt).format(context),
+      where: [
+        place.isEmpty ? 'Somewhere on campus' : place,
+        if (findUs.isNotEmpty) findUs,
+      ].join(' · '),
+      footer: Seats(going: [me], maxPeople: draft.maxPeople, me: me),
     );
   }
 }

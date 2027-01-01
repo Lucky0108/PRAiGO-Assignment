@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/vibe.dart';
 import '../state/feed.dart';
 import '../state/providers.dart';
 import 'hangout_card.dart';
+import 'look.dart';
 import 'time_label.dart';
 
 /// What you've signed up for, so you never have to search the feed for it.
@@ -16,41 +18,60 @@ class YourPlans extends ConsumerWidget {
     final now = ref.watch(nowProvider);
     if (plans.isEmpty) return const SizedBox.shrink();
 
-    final theme = Theme.of(context);
-    final onColor = theme.colorScheme.onPrimaryContainer;
+    final text = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).brightness == Brightness.light
+            ? ink
+            : const Color(0xFF2B2544),
+        borderRadius: BorderRadius.circular(28),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             "You're going",
-            style: theme.textTheme.titleSmall?.copyWith(color: onColor),
+            style: text.titleSmall?.copyWith(color: Colors.white),
           ),
           for (final plan in plans)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: plan.title,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+              padding: const EdgeInsets.only(top: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: vibeOf(plan.title).color,
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    TextSpan(
-                      text:
-                          ' ${startLabel(plan.startsAt, now)}\n'
-                          '${placeLine(plan)}',
+                    child: Icon(pictureFor(plan.title), color: ink, size: 26),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${plan.title} ${startLabel(plan.startsAt, now)}',
+                          style: text.titleMedium?.copyWith(
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          placeLine(plan),
+                          style: text.bodyMedium?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.78),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                style: theme.textTheme.bodyMedium?.copyWith(color: onColor),
+                  ),
+                ],
               ),
             ),
         ],
