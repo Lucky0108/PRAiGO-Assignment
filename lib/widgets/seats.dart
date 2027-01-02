@@ -50,7 +50,7 @@ class Seats extends StatelessWidget {
   }
 }
 
-/// A student's initial in their own colour. Yours is dark so you can spot it.
+/// A student's initial in their own colour. Yours is gold.
 class Face extends StatelessWidget {
   const Face(this.student, {super.key, required this.isMe, this.size = 30});
 
@@ -61,8 +61,7 @@ class Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Circle(
     size: size,
-    fill: isMe ? ink : pastelFor(student.id),
-    textColor: isMe ? cream : ink,
+    fill: isMe ? gold : pastelFor(student.id),
     text: isMe ? 'You' : student.name.characters.first,
   );
 }
