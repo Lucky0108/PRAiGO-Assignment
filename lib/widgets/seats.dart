@@ -67,17 +67,11 @@ class Face extends StatelessWidget {
 }
 
 class _Circle extends StatelessWidget {
-  const _Circle({
-    this.fill,
-    this.text = '',
-    this.textColor = ink,
-    this.size = 30,
-  });
+  const _Circle({this.fill, this.text = '', this.size = 30});
 
   /// Null for an open spot, which is only an outline.
   final Color? fill;
   final String text;
-  final Color textColor;
   final double size;
 
   @override
@@ -97,7 +91,7 @@ class _Circle extends StatelessWidget {
       // The circle has a fixed size, so its text does too.
       textScaler: TextScaler.noScaling,
       style: TextStyle(
-        color: textColor,
+        color: ink,
         fontSize: size * (text.length > 2 ? 0.35 : 0.43),
         fontWeight: FontWeight.w700,
       ),
