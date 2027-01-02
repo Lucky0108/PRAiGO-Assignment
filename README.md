@@ -77,20 +77,40 @@ the SIL Open Font License. The licence is in `assets/fonts`.
 
 ## Product note
 
-<!-- TODO before submitting: write this section yourself, one page at most. -->
-
 **Who I built this for**
 
-_To be written._
+Aayush is a first-year student who joined college two weeks back. He doesn't have many
+friends yet. It's 2 PM on a Tuesday, his next class is at 3, and he's sitting alone
+outside the canteen. There's no one he knows well enough to text, and sending "anyone
+free?" in a class group of 120 people is just awkward. So he scrolls his phone till 3.
+I want him to open this app, see a chai break starting in 12 minutes with 1 spot left,
+and go join them.
 
 **One thing I decided that the brief didn't say, and the option I turned down**
 
-_To be written._
+I added a profile section. Aayush is going to sit with people he has never met, so just
+a name doesn't tell him much. He can check the class and year of everyone going before
+he joins. Someone might not want to sit with only seniors, for example, and it's better
+to know that before walking up to the table.
+
+I thought about showing the full profile but decided not to. Age and gender stay on
+your own phone. You don't need them to have chai with someone, and I didn't want this
+to start feeling like a dating app. Some people will still want to know before they
+join, and right now they can't. I'm okay with that.
 
 **What I'd build next, and the number that would tell me it worked**
 
-_To be written._
+A waiting list. Aayush only has one hour. If a plan is full, he closes the app, 
+and if someone leaves five minutes later he never finds out. With a waiting list, 
+the app would ask him when a spot opens. I'd ask and not add him directly, 
+because he might have gone somewhere else by then.
 
 **What I left out on purpose**
 
-_To be written._
+- **Chat.** Plans here start in a few hours at most, and the host can write something
+  like "table by the window" so people can find them. One problem is still there: if
+  the host changes the place at the last minute, nobody gets told. I'd add a
+  notification for that first, and then see if chat is even needed.
+- **Login.** It needs a backend, so I left it for now. But anyone can write anything in
+  their profile today, so I wouldn't give this to real students without checking their
+  college email first.
