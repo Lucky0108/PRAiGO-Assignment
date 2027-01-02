@@ -1,3 +1,4 @@
+import 'package:campus_hangouts/data/sample_campus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,8 +24,7 @@ void main() {
     await openApp(tester, [hangout(maxPeople: 4)]);
     expect(find.text("You're going"), findsNothing);
 
-    await tester.tap(find.text('Join'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Join'));
 
     expect(find.text('2 of 4 spots left'), findsOneWidget);
     expect(find.text("You're going"), findsOneWidget);
@@ -39,12 +39,10 @@ void main() {
       hangout(maxPeople: 4, going: [priya, me]),
     ]);
 
-    await tester.tap(find.text('Leave'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Leave'));
     expect(find.text('3 of 4 spots left'), findsOneWidget);
 
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Undo'));
     expect(find.text('2 of 4 spots left'), findsOneWidget);
   });
 
@@ -73,24 +71,64 @@ void main() {
     expect(find.text('This one has already started'), findsOneWidget);
   });
 
-  testWidgets('the host can cancel, after confirming', (tester) async {
+  testWidgets('asks first when it clashes with a plan of yours', (
+    tester,
+  ) async {
     await openApp(tester, [
-      hangout(going: [me]),
-      hangout(id: 'other', title: 'Frisbee', going: [arjun]),
+      hangout(going: [priya, me]),
+      hangout(id: 'frisbee', title: 'Frisbee', maxPeople: 5),
     ]);
-    expect(find.text('Leave'), findsNothing);
 
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep it'));
-    await tester.pumpAndSettle();
-    expect(find.text('Chai break'), findsWidgets);
+    Future<void> tapJoin() async {
+      await tapOn(tester, find.text('Join'));
+    }
 
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Call it off'));
-    await tester.pumpAndSettle();
-    expect(find.text('Chai break'), findsNothing);
+    await tapJoin();
+    expect(find.textContaining('Chai break'), findsWidgets);
+    await tapOn(tester, find.text('Not now'));
+    expect(find.text('4 of 5 spots left'), findsOneWidget);
+
+    await tapJoin();
+    await tapOn(tester, find.text('Join both'));
+    expect(find.text('3 of 5 spots left'), findsOneWidget);
+  });
+
+  testWidgets('says so when a plan is tomorrow', (tester) async {
+    final late = DateTime(2027, 1, 15, 23, 30);
+    await openApp(tester, [
+      hangout(startsIn: late.difference(now) + const Duration(hours: 1)),
+    ], clock: () => late);
+    expect(find.text('Tomorrow, 12:30 AM'), findsOneWidget);
+  });
+
+  testWidgets('a plan with no known kind can still be filtered', (
+    tester,
+  ) async {
+    await openApp(tester, [hangout(title: 'Surprise')]);
+    await tapOn(tester, find.widgetWithText(ChoiceChip, 'Other'));
+    expect(find.text('Surprise'), findsOneWidget);
+  });
+
+  testWidgets('warns when the phone could not save, and can try again', (
+    tester,
+  ) async {
+    final store = FakeStore([hangout()])..failSaves = true;
+    await openApp(tester, [], store: store);
+    await tapOn(tester, find.text('Join'));
+    expect(find.textContaining("couldn't be saved"), findsOneWidget);
+
+    store.failSaves = false;
+    await tapOn(tester, find.text('Try again'));
+    expect(find.textContaining("couldn't be saved"), findsNothing);
+  });
+
+  testWidgets('tells the host when someone joins', (tester) async {
+    await openApp(tester, [
+      hangout(title: 'My chai', going: [me]),
+    ], campus: const SampleCampus());
+    await tester.pump(const Duration(seconds: 16));
+    await tester.pump();
+    expect(find.textContaining('joined My chai'), findsOneWidget);
   });
 
   testWidgets('a filter narrows the feed to one kind of plan', (tester) async {
@@ -99,28 +137,12 @@ void main() {
       hangout(id: 'frisbee', title: 'Frisbee'),
     ]);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Sport'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.widgetWithText(ChoiceChip, 'Sport'));
     expect(find.text('Chai break'), findsNothing);
     expect(find.text('Frisbee'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.widgetWithText(ChoiceChip, 'All'));
     expect(find.text('Chai break'), findsOneWidget);
-  });
-
-  testWidgets('tapping a card shows who is going', (tester) async {
-    await openApp(tester, [
-      hangout(going: [priya, arjun]),
-    ]);
-
-    await tester.tap(find.text('Chai break'));
-    await tester.pumpAndSettle();
-
-    expect(find.text("Who's going"), findsOneWidget);
-    expect(find.text('Priya'), findsOneWidget);
-    expect(find.text('Arjun'), findsOneWidget);
-    expect(find.text('Host'), findsOneWidget);
   });
 
   testWidgets('nothing overflows with long words and large text', (

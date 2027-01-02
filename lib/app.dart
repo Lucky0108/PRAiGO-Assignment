@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models/vibe.dart';
-import 'screens/feed_screen.dart';
+import 'screens/home_screen.dart';
 import 'widgets/look.dart';
 
 class CampusHangoutsApp extends StatelessWidget {
@@ -13,7 +13,7 @@ class CampusHangoutsApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: _theme(Brightness.light),
     darkTheme: _theme(Brightness.dark),
-    home: const FeedScreen(),
+    home: const HomeScreen(),
   );
 
   ThemeData _theme(Brightness brightness) {
@@ -78,6 +78,13 @@ class CampusHangoutsApp extends StatelessWidget {
         backgroundColor: accent,
         foregroundColor: onAccent,
         shape: const StadiumBorder(),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: light ? Colors.white : const Color(0xFF1C182B),
+        indicatorColor: light ? Vibe.food.color : const Color(0xFF3A3357),
+        iconTheme: WidgetStatePropertyAll(
+          IconThemeData(color: colors.onSurface),
+        ),
       ),
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,

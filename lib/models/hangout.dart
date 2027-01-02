@@ -13,7 +13,7 @@ class Student {
   final String id;
   final String name;
 
-  /// Class and year, such as "CSE, 2nd year".
+  /// What they chose to share, such as "CSE, 2nd year".
   final String details;
 
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'details': details};

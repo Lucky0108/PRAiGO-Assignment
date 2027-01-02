@@ -3,43 +3,28 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/hangout.dart';
 import '../models/hangout_draft.dart';
+import '../models/profile.dart';
 import '../models/vibe.dart';
 import '../state/feed.dart';
 import '../state/hangouts_notifier.dart';
+import '../state/profile_notifier.dart';
 import '../state/providers.dart';
 import '../widgets/hangout_card.dart';
 import '../widgets/look.dart';
 import '../widgets/your_plans.dart';
-import 'create_hangout_screen.dart';
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final hangouts = ref.watch(hangoutsProvider);
-    return Scaffold(
-      body: switch (hangouts) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      switch (ref.watch(hangoutsProvider)) {
         AsyncValue(hasValue: true) => const _Feed(),
         AsyncError() => _LoadFailed(
           onRetry: () => ref.invalidate(hangoutsProvider),
         ),
         _ => const Center(child: CircularProgressIndicator()),
-      },
-      floatingActionButton: hangouts.hasValue
-          ? FloatingActionButton.extended(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => const CreateHangoutScreen(),
-                ),
-              ),
-              icon: const Icon(Icons.add),
-              label: const Text('Start a hangout'),
-            )
-          : null,
-    );
-  }
+      };
 }
 
 class _Feed extends ConsumerWidget {
@@ -49,6 +34,7 @@ class _Feed extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final feed = ref.watch(filteredFeedProvider);
+    final profile = ref.watch(profileProvider).value ?? const Profile();
     final inAnHour = ref.watch(nowProvider).add(const Duration(hours: 1));
     final soon = feed.where((h) => !h.startsAt.isAfter(inAnHour)).toList();
     final later = feed.where((h) => h.startsAt.isAfter(inAnHour)).toList();
@@ -61,7 +47,12 @@ class _Feed extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 20),
-            child: Text('Free right now?', style: text.headlineLarge),
+            child: Text(
+              profile.hasName
+                  ? 'Free right now, ${profile.firstName}?'
+                  : 'Free right now?',
+              style: text.headlineLarge,
+            ),
           ),
           const YourPlans(),
           const _Filters(),
@@ -99,7 +90,7 @@ class _Filters extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(feedFilterProvider);
-    const kinds = [null, Vibe.food, Vibe.sport, Vibe.study, Vibe.chill];
+    const kinds = [null, ...Vibe.values];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(

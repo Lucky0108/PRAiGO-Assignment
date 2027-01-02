@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:campus_hangouts/data/hangout_store.dart';
+import 'package:campus_hangouts/data/profile_store.dart';
 import 'package:campus_hangouts/data/sample_campus.dart';
 import 'package:campus_hangouts/models/hangout.dart';
+import 'package:campus_hangouts/models/profile.dart';
 
 /// A fixed "now" so no test depends on the real clock.
 final now = DateTime(2027, 1, 15, 16);
@@ -65,4 +67,16 @@ class QuietCampus extends SampleCampus {
     DateTime now,
     int step,
   ) => all;
+}
+
+class FakeProfileStore implements ProfileStore {
+  FakeProfileStore([this.saved]);
+
+  Profile? saved;
+
+  @override
+  Future<Profile?> load() async => saved;
+
+  @override
+  Future<void> save(Profile profile) async => saved = profile;
 }

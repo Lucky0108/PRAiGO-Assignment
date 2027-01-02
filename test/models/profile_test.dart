@@ -11,10 +11,10 @@ void main() {
     about: 'Always up for chai',
   );
 
-  test('others see your name, class and year', () {
+  test('others see your name, class, year and a line about you', () {
     final student = lakshay.asStudent();
     expect(student.name, 'Lakshay');
-    expect(student.details, 'CSE, 3rd year');
+    expect(student.details, 'CSE, 3rd year · Always up for chai');
   });
 
   test('others never see your age or gender', () {

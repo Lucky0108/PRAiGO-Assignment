@@ -6,30 +6,30 @@ import 'look.dart';
 /// A bright card that looks like a poster on a campus notice board.
 ///
 /// The feed uses it for each hangout, and the create form uses it to preview
-/// the one being written. Its colour and picture come from the title.
+/// the one being written. Its colour comes from the kind of plan.
 class Poster extends StatelessWidget {
   const Poster({
     super.key,
     required this.title,
+    required this.vibe,
     required this.when,
     required this.clockTime,
     required this.where,
     required this.footer,
-    this.pictureFrom,
     this.faded = false,
     this.onTap,
   });
 
   final String title;
 
+  /// The kind of plan, which decides the colour.
+  final Vibe vibe;
+
   /// Such as "in 20 min".
   final String when;
   final String clockTime;
   final String where;
   final Widget footer;
-
-  /// The text to choose the colour and picture from, if not [title].
-  final String? pictureFrom;
 
   /// Full hangouts are paler, so the ones you can join stand out.
   final bool faded;
@@ -38,8 +38,7 @@ class Poster extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final source = pictureFrom ?? title;
-    final bright = vibeOf(source).color;
+    final bright = vibe.color;
     final color = faded
         ? Color.lerp(bright, const Color(0xFFE4E1EC), 0.65)!
         : bright;
@@ -64,7 +63,7 @@ class Poster extends StatelessWidget {
                 child: Transform.rotate(
                   angle: 0.2,
                   child: Icon(
-                    pictureFor(source),
+                    pictureFor(title, vibe),
                     size: 148,
                     color: Colors.white.withValues(alpha: 0.38),
                   ),

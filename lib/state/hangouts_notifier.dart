@@ -127,8 +127,9 @@ class HangoutsNotifier extends AsyncNotifier<List<Hangout>> {
     return _save(hangouts);
   }
 
-  Future<void> _save(List<Hangout> hangouts) =>
-      ref.read(saveFailedProvider.notifier).watch(() => _store.save(hangouts));
+  Future<void> _save(List<Hangout> hangouts) => ref
+      .read(saveFailedProvider.notifier)
+      .watch('hangouts', () => _store.save(hangouts));
 
   void _catchUp(DateTime now) {
     final hangouts = state.value;

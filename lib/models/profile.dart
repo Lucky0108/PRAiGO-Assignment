@@ -44,12 +44,17 @@ class Profile {
 
   bool get hasName => name.isNotEmpty;
 
+  String get firstName => name.split(' ').first;
+
   /// The parts other students can see. The id never changes, so a new name
   /// doesn't turn you into a different person.
   Student asStudent() => Student(
     id: 'me',
     name: hasName ? name : 'You',
-    details: [if (course.isNotEmpty) course, ?year].join(', '),
+    details: [
+      [if (course.isNotEmpty) course, ?year].join(', '),
+      about,
+    ].where((part) => part.isNotEmpty).join(' · '),
   );
 
   static String? nameError(String text) =>

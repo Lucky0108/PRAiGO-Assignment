@@ -28,20 +28,22 @@ final currentStudentProvider = Provider<Student>(
   (ref) => (ref.watch(profileProvider).value ?? const Profile()).asStudent(),
 );
 
-/// Whether the last save failed, so the screen can say so.
-final saveFailedProvider = NotifierProvider<SaveFailed, bool>(SaveFailed.new);
+/// What couldn't be saved on this phone, so the screen can say so.
+final saveFailedProvider = NotifierProvider<SaveFailed, Set<String>>(
+  SaveFailed.new,
+);
 
-class SaveFailed extends Notifier<bool> {
+class SaveFailed extends Notifier<Set<String>> {
   @override
-  bool build() => false;
+  Set<String> build() => const {};
 
-  /// Runs [save] and remembers whether it worked.
-  Future<void> watch(Future<void> Function() save) async {
+  /// Runs [save] and remembers whether [what] was saved.
+  Future<void> watch(String what, Future<void> Function() save) async {
     try {
       await save();
-      state = false;
+      if (state.contains(what)) state = {...state}..remove(what);
     } catch (_) {
-      state = true;
+      state = {...state, what};
     }
   }
 }

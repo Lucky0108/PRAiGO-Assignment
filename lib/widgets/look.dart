@@ -65,10 +65,12 @@ final _pictures =
         )
         .toList();
 
-/// A picture that suits the title, or the general one for its kind.
-IconData pictureFor(String title) {
+/// A picture that suits the title, or the general one for its [vibe] when the
+/// title says nothing useful or the host picked a different kind.
+IconData pictureFor(String title, Vibe vibe) {
+  if (vibeOf(title) != vibe) return vibe.icon;
   for (final (words, icon) in _pictures) {
     if (words.hasMatch(title)) return icon;
   }
-  return vibeOf(title).icon;
+  return vibe.icon;
 }

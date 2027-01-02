@@ -239,7 +239,7 @@ void main() {
 
       expect(block, isNull);
       expect(find(container, 'chai').isGoing(me), isTrue);
-      expect(container.read(saveFailedProvider), isTrue);
+      expect(container.read(saveFailedProvider), isNotEmpty);
     });
 
     test('trying again saves everything and clears the warning', () async {
@@ -250,7 +250,7 @@ void main() {
       store.failSaves = false;
       await container.read(hangoutsProvider.notifier).saveAgain();
 
-      expect(container.read(saveFailedProvider), isFalse);
+      expect(container.read(saveFailedProvider), isEmpty);
       expect(store.saved!.first.isGoing(me), isTrue);
     });
   });

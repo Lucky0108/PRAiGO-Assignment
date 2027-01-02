@@ -1,3 +1,4 @@
+import 'package:campus_hangouts/models/vibe.dart';
 import 'package:campus_hangouts/widgets/hangout_card.dart';
 import 'package:campus_hangouts/widgets/poster.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,14 +11,11 @@ void main() {
   final other = hangout(id: 'other', title: 'Frisbee', place: 'Library Lawn');
 
   Future<void> openForm(WidgetTester tester) async {
-    await tester.tap(find.text('Start a hangout'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Start a hangout'));
   }
 
   Future<void> submit(WidgetTester tester) async {
-    await tester.ensureVisible(find.text('Post hangout'));
-    await tester.tap(find.text('Post hangout'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.text('Post hangout'));
   }
 
   /// Scrolls the feed until the card with [title] is on screen.
@@ -41,11 +39,8 @@ void main() {
       find.widgetWithText(TextField, "What's the plan?"),
       'Chai break',
     );
-    await tester.ensureVisible(find.byType(ActionChip));
-    await tester.tap(find.byType(ActionChip));
-    await tester.ensureVisible(find.byTooltip('More people'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('More people'));
+    await tapOn(tester, find.byType(ActionChip));
+    await tapOn(tester, find.byTooltip('More people'));
     await submit(tester);
 
     await scrollToCard(tester, 'Chai break');
@@ -76,8 +71,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester, [other]);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Sport'));
-    await tester.pumpAndSettle();
+    await tapOn(tester, find.widgetWithText(ChoiceChip, 'Sport'));
     await openForm(tester);
     await tester.enterText(
       find.widgetWithText(TextField, "What's the plan?"),
@@ -118,6 +112,51 @@ void main() {
     await submit(tester);
 
     expect(find.textContaining('That time has passed'), findsOneWidget);
+  });
+
+  testWidgets('you can correct the kind of plan', (tester) async {
+    await openApp(tester, [other]);
+    await openForm(tester);
+    await tester.enterText(
+      find.widgetWithText(TextField, "What's the plan?"),
+      'Surprise',
+    );
+    final study = find.widgetWithText(ChoiceChip, 'Study');
+    await tapOn(tester, study);
+    expect(tester.widget<Poster>(find.byType(Poster)).vibe, Vibe.study);
+  });
+
+  testWidgets('mentions a clash with another plan of yours', (tester) async {
+    await openApp(tester, [
+      hangout(going: [priya, me]),
+    ]);
+    await openForm(tester);
+    expect(find.textContaining('Close to Chai break'), findsOneWidget);
+  });
+
+  testWidgets('asks before throwing away what you typed', (tester) async {
+    await openApp(tester, [other]);
+    await openForm(tester);
+    await tester.enterText(
+      find.widgetWithText(TextField, "What's the plan?"),
+      'Chai',
+    );
+    await tester.pump();
+
+    await tapOn(tester, find.byType(BackButton));
+    await tapOn(tester, find.text('Keep editing'));
+    expect(find.text('Post hangout'), findsOneWidget);
+
+    await tapOn(tester, find.byType(BackButton));
+    await tapOn(tester, find.text('Discard'));
+    expect(find.text('Post hangout'), findsNothing);
+  });
+
+  testWidgets('goes straight back when nothing was typed', (tester) async {
+    await openApp(tester, [other]);
+    await openForm(tester);
+    await tapOn(tester, find.byType(BackButton));
+    expect(find.text('Post hangout'), findsNothing);
   });
 
   testWidgets('nothing overflows with large text', (tester) async {

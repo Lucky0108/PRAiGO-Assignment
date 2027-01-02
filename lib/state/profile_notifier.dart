@@ -13,10 +13,12 @@ class ProfileNotifier extends AsyncNotifier<Profile> {
   Future<Profile> build() async =>
       await ref.watch(profileStoreProvider).load() ?? const Profile();
 
+  Future<void> saveAgain() => save(state.requireValue);
+
   Future<void> save(Profile profile) {
     state = AsyncData(profile);
     return ref
         .read(saveFailedProvider.notifier)
-        .watch(() => ref.read(profileStoreProvider).save(profile));
+        .watch('profile', () => ref.read(profileStoreProvider).save(profile));
   }
 }
