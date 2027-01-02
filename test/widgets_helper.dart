@@ -16,6 +16,7 @@ Future<void> openApp(
   double textScale = 1,
   FakeStore? store,
   FakeProfileStore? profiles,
+  FakeIdeaStore? ideas,
   SampleCampus campus = const QuietCampus(),
 }) async {
   tester.view.physicalSize = const Size(360, 800);
@@ -30,6 +31,7 @@ Future<void> openApp(
         hangoutStoreProvider.overrideWithValue(store ?? FakeStore(hangouts)),
         clockProvider.overrideWithValue(clock ?? () => now),
         profileStoreProvider.overrideWithValue(profiles ?? FakeProfileStore()),
+        ideaStoreProvider.overrideWithValue(ideas ?? FakeIdeaStore()),
         sampleCampusProvider.overrideWithValue(campus),
       ],
       child: const CampusHangoutsApp(),

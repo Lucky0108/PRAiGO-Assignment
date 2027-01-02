@@ -5,13 +5,14 @@ import '../models/hangout.dart';
 import '../state/feed.dart';
 import '../state/providers.dart';
 import '../widgets/hangout_card.dart';
+import '../widgets/look.dart';
 import '../widgets/plan_row.dart';
 import '../widgets/time_label.dart';
 import 'hangout_form_screen.dart';
 
 /// What you're going to, and everything you've been to.
-class MyHangoutsScreen extends ConsumerWidget {
-  const MyHangoutsScreen({super.key});
+class YourPlansScreen extends ConsumerWidget {
+  const YourPlansScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,9 +33,9 @@ class MyHangoutsScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 104),
+        padding: EdgeInsets.fromLTRB(20, 20, 20, bottomRoom(context)),
         children: [
-          Text('Your hangouts', style: text.headlineLarge),
+          Text('Your plans', style: text.headlineLarge),
           if (plans.isNotEmpty) const _Heading('Coming up'),
           for (final plan in plans)
             PlanRow(
@@ -113,9 +114,9 @@ class _NothingYet extends StatelessWidget {
           Text('Nothing here yet', style: text.titleLarge),
           const SizedBox(height: 8),
           Text(
-            'Hangouts you join or start will show up here.',
+            'Plans you join or start will show up here.',
             textAlign: TextAlign.center,
-            style: text.bodyLarge,
+            style: text.bodyMedium?.copyWith(color: muted),
           ),
         ],
       ),

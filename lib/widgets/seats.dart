@@ -40,7 +40,8 @@ class Seats extends StatelessWidget {
               key: ValueKey(student.id),
               child: Face(student, isMe: student == me),
             ),
-          if (hidden > 0) _Circle(fill: Colors.white, text: '+$hidden'),
+          if (hidden > 0)
+            _Circle(fill: const Color(0xFFEADCCF), text: '+$hidden'),
           if (everySeatFits)
             for (var i = going.length; i < maxPeople; i++) const _Circle(),
         ],
@@ -49,39 +50,47 @@ class Seats extends StatelessWidget {
   }
 }
 
-/// A student's initial in a circle. Yours is dark so you can spot it.
+/// A student's initial in their own colour. Yours is dark so you can spot it.
 class Face extends StatelessWidget {
-  const Face(this.student, {super.key, required this.isMe});
+  const Face(this.student, {super.key, required this.isMe, this.size = 30});
 
   final Student student;
   final bool isMe;
+  final double size;
 
   @override
   Widget build(BuildContext context) => _Circle(
-    fill: isMe ? ink : Colors.white,
-    textColor: isMe ? Colors.white : ink,
+    size: size,
+    fill: isMe ? ink : pastelFor(student.id),
+    textColor: isMe ? cream : ink,
     text: isMe ? 'You' : student.name.characters.first,
   );
 }
 
 class _Circle extends StatelessWidget {
-  const _Circle({this.fill, this.text = '', this.textColor = ink});
+  const _Circle({
+    this.fill,
+    this.text = '',
+    this.textColor = ink,
+    this.size = 30,
+  });
 
   /// Null for an open spot, which is only an outline.
   final Color? fill;
   final String text;
   final Color textColor;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 30,
-    height: 30,
+    width: size,
+    height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: fill,
       border: fill == null
-          ? Border.all(color: ink.withValues(alpha: 0.4), width: 1.5)
+          ? Border.all(color: softInk.withValues(alpha: 0.5), width: 1.5)
           : null,
     ),
     child: Text(
@@ -90,7 +99,7 @@ class _Circle extends StatelessWidget {
       textScaler: TextScaler.noScaling,
       style: TextStyle(
         color: textColor,
-        fontSize: text.length > 2 ? 10.5 : 13,
+        fontSize: size * (text.length > 2 ? 0.35 : 0.43),
         fontWeight: FontWeight.w700,
       ),
     ),

@@ -21,21 +21,17 @@ class YourPlans extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 24),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
       decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.light
-            ? ink
-            : const Color(0xFF2B2544),
-        borderRadius: BorderRadius.circular(28),
+        color: panel,
+        border: Border.all(color: line),
+        borderRadius: BorderRadius.circular(26),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "You're going",
-            style: text.titleSmall?.copyWith(color: Colors.white),
-          ),
+          Text("You're going", style: text.titleSmall?.copyWith(color: gold)),
           const SizedBox(height: 7),
           Material(
             type: MaterialType.transparency,
@@ -46,7 +42,6 @@ class YourPlans extends ConsumerWidget {
                     plan,
                     title: '${plan.title}, ${startLabel(plan.startsAt, now)}',
                     lines: [placeLine(plan)],
-                    color: Colors.white,
                   ),
               ],
             ),

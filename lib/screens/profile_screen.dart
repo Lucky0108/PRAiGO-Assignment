@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/universities.dart';
 import '../models/profile.dart';
 import '../state/feed.dart';
 import '../state/profile_notifier.dart';
@@ -36,16 +37,35 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
   late final _age = TextEditingController(
     text: widget.saved.age?.toString() ?? '',
   );
+  late final _university = TextEditingController(text: widget.saved.university);
+  final _universityFocus = FocusNode();
   late final _course = TextEditingController(text: widget.saved.course);
   late final _about = TextEditingController(text: widget.saved.about);
   late String? _gender = widget.saved.gender;
   late String? _year = widget.saved.year;
   bool _showErrors = false;
 
+  /// True from a save until the next change, so the button can say so.
+  bool _saved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final field in [_name, _age, _university, _course, _about]) {
+      field.addListener(_changed);
+    }
+  }
+
+  void _changed() {
+    if (_saved) setState(() => _saved = false);
+  }
+
   @override
   void dispose() {
     _name.dispose();
     _age.dispose();
+    _university.dispose();
+    _universityFocus.dispose();
     _course.dispose();
     _about.dispose();
     super.dispose();
@@ -69,12 +89,15 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             name: _name.text.trim(),
             age: int.tryParse(_age.text.trim()),
             gender: _gender,
+            university: _university.text.trim(),
             course: _course.text.trim(),
             year: _year,
             about: _about.text.trim(),
           ),
         );
-    if (ref.read(saveFailedProvider).isEmpty) say(messenger, 'Profile saved');
+    if (mounted) {
+      setState(() => _saved = ref.read(saveFailedProvider).isEmpty);
+    }
   }
 
   @override
@@ -109,6 +132,8 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  _UniversityField(_university, _universityFocus),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _course,
                     maxLength: 40,
@@ -125,7 +150,10 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                   _Choices(
                     options: years,
                     selected: _year,
-                    onSelected: (year) => setState(() => _year = year),
+                    onSelected: (year) => setState(() {
+                      _year = year;
+                      _saved = false;
+                    }),
                   ),
                   const SizedBox(height: 16),
                   TextField(
@@ -162,14 +190,22 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                   _Choices(
                     options: genders,
                     selected: _gender,
-                    onSelected: (gender) => setState(() => _gender = gender),
+                    onSelected: (gender) => setState(() {
+                      _gender = gender;
+                      _saved = false;
+                    }),
                   ),
                 ],
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              8,
+              20,
+              MediaQuery.paddingOf(context).bottom + 12,
+            ),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton(
@@ -177,7 +213,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
                   minimumSize: const Size.fromHeight(56),
                 ),
                 onPressed: _save,
-                child: const Text('Save profile'),
+                child: Text(_saved ? 'Saved' : 'Save profile'),
               ),
             ),
           ),
@@ -185,6 +221,62 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       ),
     );
   }
+}
+
+/// Suggests universities as you type, but takes any name.
+class _UniversityField extends StatelessWidget {
+  const _UniversityField(this.controller, this.focus);
+
+  final TextEditingController controller;
+  final FocusNode focus;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => RawAutocomplete<String>(
+      textEditingController: controller,
+      focusNode: focus,
+      optionsBuilder: (typed) {
+        final words = typed.text.trim().toLowerCase();
+        if (words.isEmpty) return const [];
+        return universities
+            .where((name) => name.toLowerCase().contains(words))
+            .where((name) => name != typed.text)
+            .take(4);
+      },
+      fieldViewBuilder: (_, controller, focus, onSubmitted) => TextField(
+        controller: controller,
+        focusNode: focus,
+        maxLength: 60,
+        textCapitalization: TextCapitalization.words,
+        onSubmitted: (_) => onSubmitted(),
+        decoration: const InputDecoration(
+          labelText: 'University or college',
+          counterText: '',
+        ),
+      ),
+      optionsViewBuilder: (_, pick, options) => Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Material(
+            color: const Color(0xFF43362C),
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: SizedBox(
+              width: box.maxWidth,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final name in options)
+                    ListTile(title: Text(name), onTap: () => pick(name)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Header extends ConsumerWidget {
@@ -205,7 +297,7 @@ class _Header extends ConsumerWidget {
           height: 76,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFFFFC233),
+            color: mint,
             borderRadius: BorderRadius.circular(26),
           ),
           child: profile.hasName
@@ -226,9 +318,14 @@ class _Header extends ConsumerWidget {
                 style: text.headlineSmall,
               ),
               const SizedBox(height: 4),
+              if (profile.university.isNotEmpty)
+                Text(
+                  profile.university,
+                  style: text.titleSmall?.copyWith(color: gold),
+                ),
               Text(
                 '${been.length - hosted} joined, $hosted hosted',
-                style: text.bodyLarge,
+                style: text.bodyMedium?.copyWith(color: muted),
               ),
             ],
           ),

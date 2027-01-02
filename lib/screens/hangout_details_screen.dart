@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/hangout.dart';
 import '../state/hangouts_notifier.dart';
 import '../state/providers.dart';
+import '../widgets/backdrop.dart';
 import '../widgets/hangout_actions.dart';
 import '../widgets/hangout_card.dart';
 import '../widgets/look.dart';
@@ -27,9 +28,12 @@ class HangoutDetailsScreen extends ConsumerWidget {
       ),
     );
     if (hangout == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: Text('This hangout is gone')),
+      return Backdrop(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(),
+          body: const Center(child: Text('This plan is gone')),
+        ),
       );
     }
 
@@ -38,55 +42,57 @@ class HangoutDetailsScreen extends ConsumerWidget {
     final now = ref.watch(nowProvider);
     final isOpen = !hangout.hasStarted(now) && !hangout.calledOff;
 
-    return Scaffold(
-      appBar: AppBar(),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          Poster(
-            title: hangout.title,
-            vibe: hangout.vibe,
-            when: hangout.calledOff
-                ? 'Called off'
-                : startLabel(hangout.startsAt, now),
-            clockTime: isOpen
-                ? clockLabel(context, hangout.startsAt, now)
-                : '${dayLabel(context, hangout.startsAt, now)}, '
-                      '${clockLabel(context, hangout.startsAt, hangout.startsAt)}',
-            where: placeLine(hangout),
-            faded: !isOpen,
-            footer: isOpen
-                ? SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
-                      runSpacing: 10,
-                      children: [
-                        SpotsLeft(hangout, me: me),
-                        if (hangout.host != me) HangoutButton(hangout),
-                      ],
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-          if (hangout.canEdit(me, now)) ...[
-            const SizedBox(height: 12),
-            _HostActions(hangout),
-          ],
-          const SizedBox(height: 28),
-          Text("Who's going", style: text.titleLarge),
-          const SizedBox(height: 4),
-          for (final student in hangout.going)
-            _Person(
-              // Yours comes from the profile, so a new name shows everywhere.
-              student == me ? me : student,
-              isMe: student == me,
-              isHost: student == hangout.host,
-              color: hangout.vibe.color,
+    return Backdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+          children: [
+            Poster(
+              title: hangout.title,
+              vibe: hangout.vibe,
+              when: hangout.calledOff
+                  ? 'Called off'
+                  : startLabel(hangout.startsAt, now),
+              clockTime: isOpen
+                  ? clockLabel(context, hangout.startsAt, now)
+                  : '${dayLabel(context, hangout.startsAt, now)}, '
+                        '${clockLabel(context, hangout.startsAt, hangout.startsAt)}',
+              where: placeLine(hangout),
+              faded: !isOpen,
+              footer: isOpen
+                  ? SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        runSpacing: 10,
+                        children: [
+                          SpotsLeft(hangout, me: me),
+                          if (hangout.host != me) HangoutButton(hangout),
+                        ],
+                      ),
+                    )
+                  : null,
             ),
-        ],
+            if (hangout.canEdit(me, now)) ...[
+              const SizedBox(height: 12),
+              _HostActions(hangout),
+            ],
+            const SizedBox(height: 28),
+            Text("Who's going", style: text.titleLarge),
+            const SizedBox(height: 4),
+            for (final student in hangout.going)
+              _Person(
+                // Yours comes from the profile, so a new name shows everywhere.
+                student == me ? me : student,
+                isMe: student == me,
+                isHost: student == hangout.host,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -141,29 +147,26 @@ class _HostActions extends ConsumerWidget {
 }
 
 class _Person extends StatelessWidget {
-  const _Person(
-    this.student, {
-    required this.isMe,
-    required this.isHost,
-    required this.color,
-  });
+  const _Person(this.student, {required this.isMe, required this.isHost});
 
   final Student student;
   final bool isMe;
   final bool isHost;
-  final Color color;
 
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: EdgeInsets.zero,
-    leading: CircleAvatar(
-      backgroundColor: color,
-      child: Face(student, isMe: isMe),
-    ),
+    leading: Face(student, isMe: isMe, size: 42),
     title: Text(
       isMe && student.name != 'You' ? '${student.name} (you)' : student.name,
     ),
     subtitle: student.details.isEmpty ? null : Text(student.details),
-    trailing: isHost ? const Text('Host') : null,
+    trailing: isHost
+        ? Text(
+            'Host',
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: gold),
+          )
+        : null,
   );
 }

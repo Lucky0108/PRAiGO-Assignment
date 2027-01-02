@@ -61,16 +61,12 @@ flutter:
   uses-material-design: true
 
   fonts:
-    - family: Gabarito
+    - family: Plus Jakarta Sans
       fonts:
-        - asset: assets/fonts/Gabarito_600SemiBold.ttf
+        - asset: assets/fonts/PlusJakartaSans_400Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans_600SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Gabarito_800ExtraBold.ttf
-          weight: 800
-    - family: Figtree
-      fonts:
-        - asset: assets/fonts/Figtree_400Regular.ttf
-        - asset: assets/fonts/Figtree_600SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Figtree_700Bold.ttf
+        - asset: assets/fonts/PlusJakartaSans_700Bold.ttf
           weight: 700
+        - asset: assets/fonts/PlusJakartaSans_800ExtraBold.ttf
+          weight: 800

@@ -8,7 +8,7 @@ void main() {
   const day = Duration(days: 1);
 
   Future<void> openMine(WidgetTester tester) async {
-    await tapOn(tester, find.text('My hangouts'));
+    await tapOn(tester, find.text('Your plans'));
   }
 
   testWidgets('has what is coming up and what you went to', (tester) async {
@@ -48,7 +48,7 @@ void main() {
     expect(find.widgetWithText(TextField, 'Main Canteen'), findsOneWidget);
     expect(find.text('4:30 PM'), findsOneWidget);
 
-    await tapOn(tester, find.text('Post hangout'));
+    await tapOn(tester, find.text('Post plan'));
     expect(find.text('Coming up'), findsOneWidget);
   });
 

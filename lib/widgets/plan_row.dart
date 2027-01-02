@@ -11,7 +11,6 @@ class PlanRow extends StatelessWidget {
     super.key,
     required this.title,
     required this.lines,
-    this.color,
     this.trailing,
   });
 
@@ -19,14 +18,11 @@ class PlanRow extends StatelessWidget {
   final String title;
   final List<String> lines;
 
-  /// The text colour, when the row sits on a dark panel.
-  final Color? color;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final main = color ?? Theme.of(context).colorScheme.onSurface;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: () => openDetails(context, hangout),
@@ -44,8 +40,8 @@ class PlanRow extends StatelessWidget {
               ),
               child: Icon(
                 pictureFor(hangout.title, hangout.vibe),
-                color: ink,
-                size: 26,
+                color: hangout.vibe.onColor,
+                size: 24,
               ),
             ),
             const SizedBox(width: 14),
@@ -53,14 +49,9 @@ class PlanRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.titleMedium?.copyWith(color: main)),
+                  Text(title, style: text.titleMedium),
                   for (final line in lines)
-                    Text(
-                      line,
-                      style: text.bodyMedium?.copyWith(
-                        color: main.withValues(alpha: 0.78),
-                      ),
-                    ),
+                    Text(line, style: text.bodyMedium?.copyWith(color: muted)),
                 ],
               ),
             ),

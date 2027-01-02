@@ -11,11 +11,11 @@ void main() {
   final other = hangout(id: 'other', title: 'Frisbee', place: 'Library Lawn');
 
   Future<void> openForm(WidgetTester tester) async {
-    await tapOn(tester, find.text('Start a hangout'));
+    await tapOn(tester, find.byTooltip('Start a plan'));
   }
 
   Future<void> submit(WidgetTester tester) async {
-    await tapOn(tester, find.text('Post hangout'));
+    await tapOn(tester, find.text('Post plan'));
   }
 
   /// Scrolls the feed until the card with [title] is on screen.
@@ -67,6 +67,21 @@ void main() {
     );
   });
 
+  testWidgets('posting from the profile tab takes you to the new plan', (
+    tester,
+  ) async {
+    await openApp(tester, [other]);
+    await tapOn(tester, find.text('Profile'));
+    await openForm(tester);
+    await tester.enterText(
+      find.widgetWithText(TextField, "What's the plan?"),
+      'Chai break',
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'Where?'), 'Canteen');
+    await submit(tester);
+    expect(find.text("You're going"), findsOneWidget);
+  });
+
   testWidgets('a new hangout shows even if the feed was filtered', (
     tester,
   ) async {
@@ -92,7 +107,7 @@ void main() {
 
     expect(find.text('Say what the plan is'), findsOneWidget);
     expect(find.text('Say where to meet'), findsOneWidget);
-    expect(find.text('Post hangout'), findsOneWidget);
+    expect(find.text('Post plan'), findsOneWidget);
   });
 
   testWidgets('says so if the start time passes while the form is open', (
@@ -145,18 +160,18 @@ void main() {
 
     await tapOn(tester, find.byType(BackButton));
     await tapOn(tester, find.text('Keep editing'));
-    expect(find.text('Post hangout'), findsOneWidget);
+    expect(find.text('Post plan'), findsOneWidget);
 
     await tapOn(tester, find.byType(BackButton));
     await tapOn(tester, find.text('Discard'));
-    expect(find.text('Post hangout'), findsNothing);
+    expect(find.text('Post plan'), findsNothing);
   });
 
   testWidgets('goes straight back when nothing was typed', (tester) async {
     await openApp(tester, [other]);
     await openForm(tester);
     await tapOn(tester, find.byType(BackButton));
-    expect(find.text('Post hangout'), findsNothing);
+    expect(find.text('Post plan'), findsNothing);
   });
 
   testWidgets('nothing overflows with large text', (tester) async {

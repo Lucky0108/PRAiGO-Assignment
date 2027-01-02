@@ -18,7 +18,7 @@ void openDetails(BuildContext context, Hangout hangout) => Navigator.push(
   MaterialPageRoute<void>(builder: (_) => HangoutDetailsScreen(hangout.id)),
 );
 
-/// Join, Leave or Manage, whichever fits. Made to sit on a bright poster.
+/// Join, Leave or Manage, whichever fits. Made to sit on paper.
 class HangoutButton extends ConsumerWidget {
   const HangoutButton(this.hangout, {super.key});
 
@@ -52,15 +52,15 @@ class HangoutButton extends ConsumerWidget {
   }
 
   static final _filled = FilledButton.styleFrom(
-    backgroundColor: ink,
-    foregroundColor: Colors.white,
+    backgroundColor: green,
+    foregroundColor: onGreen,
     disabledBackgroundColor: ink.withValues(alpha: 0.12),
     disabledForegroundColor: ink.withValues(alpha: 0.65),
   );
 
   static final _outlined = OutlinedButton.styleFrom(
-    foregroundColor: ink,
-    side: const BorderSide(color: ink, width: 1.5),
+    foregroundColor: deepGreen,
+    side: const BorderSide(color: deepGreen, width: 1.5),
   );
 }
 

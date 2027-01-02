@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'models/vibe.dart';
 import 'screens/home_screen.dart';
 import 'widgets/look.dart';
 
@@ -11,97 +10,128 @@ class CampusHangoutsApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Campus Hangouts',
     debugShowCheckedModeBanner: false,
-    theme: _theme(Brightness.light),
-    darkTheme: _theme(Brightness.dark),
+    theme: _theme(),
     home: const HomeScreen(),
   );
+}
 
-  ThemeData _theme(Brightness brightness) {
-    final light = brightness == Brightness.light;
-    final accent = light ? ink : Vibe.food.color;
-    final onAccent = light ? Colors.white : ink;
-    final background = light
-        ? const Color(0xFFF5F4FA)
-        : const Color(0xFF13101F);
+ThemeData _theme() {
+  final colors =
+      ColorScheme.fromSeed(
+        seedColor: green,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: green,
+        onPrimary: onGreen,
+        surface: night,
+        onSurface: cream,
+        onSurfaceVariant: muted,
+        surfaceContainerHigh: panel,
+        outline: line,
+        outlineVariant: line,
+      );
 
-    final colors =
-        ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6B5BD2),
-          brightness: brightness,
-        ).copyWith(
-          primary: accent,
-          onPrimary: onAccent,
-          surface: background,
-          onSurface: light ? ink : const Color(0xFFF3F0FC),
-        );
+  final base = ThemeData(colorScheme: colors, fontFamily: appFont);
+  TextStyle? heading(TextStyle? style, double size) => style?.copyWith(
+    fontSize: size,
+    fontWeight: FontWeight.w800,
+    height: 1.08,
+    letterSpacing: size * -0.035,
+    wordSpacing: size * 0.05,
+  );
+  const bold = TextStyle(fontWeight: FontWeight.w700);
+  const buttonText = TextStyle(
+    fontFamily: appFont,
+    fontWeight: FontWeight.w700,
+    fontSize: 15,
+  );
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: color, width: width),
+      );
 
-    final base = ThemeData(colorScheme: colors, fontFamily: 'Figtree');
-    TextStyle? display(TextStyle? style, double size) => style?.copyWith(
-      fontFamily: displayFont,
-      fontSize: size,
-      fontWeight: FontWeight.w800,
-      height: 1.05,
-      letterSpacing: -0.3,
-    );
-    const bold = TextStyle(fontWeight: FontWeight.w700);
-
-    return base.copyWith(
-      textTheme: base.textTheme.copyWith(
-        headlineLarge: display(base.textTheme.headlineLarge, 38),
-        headlineSmall: display(base.textTheme.headlineSmall, 27),
-        titleLarge: display(base.textTheme.titleLarge, 22),
-        titleMedium: base.textTheme.titleMedium?.merge(bold),
-        titleSmall: base.textTheme.titleSmall?.merge(bold),
-        labelLarge: base.textTheme.labelLarge?.merge(bold),
-      ),
-      appBarTheme: const AppBarTheme(centerTitle: false),
-      chipTheme: ChipThemeData(
-        shape: const StadiumBorder(),
-        side: BorderSide(color: colors.outlineVariant),
-        backgroundColor: background,
-        showCheckmark: false,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(88, 46),
-          textStyle: bold.copyWith(fontFamily: 'Figtree', fontSize: 15),
+  return base.copyWith(
+    textTheme: base.textTheme.copyWith(
+      headlineLarge: heading(base.textTheme.headlineLarge, 36),
+      headlineMedium: heading(base.textTheme.headlineMedium, 30),
+      headlineSmall: heading(base.textTheme.headlineSmall, 25),
+      titleLarge: heading(base.textTheme.titleLarge, 20),
+      titleMedium: base.textTheme.titleMedium?.merge(bold),
+      titleSmall: base.textTheme.titleSmall?.merge(bold),
+      labelLarge: base.textTheme.labelLarge?.merge(bold),
+    ),
+    appBarTheme: AppBarTheme(
+      centerTitle: false,
+      backgroundColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      titleTextStyle: heading(base.textTheme.titleLarge, 20),
+    ),
+    chipTheme: ChipThemeData(
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      backgroundColor: panel,
+      selectedColor: cream,
+      showCheckmark: false,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+      labelStyle: TextStyle(
+        fontFamily: appFont,
+        fontWeight: FontWeight.w600,
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? ink : cream,
         ),
       ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(88, 46),
-          textStyle: bold.copyWith(fontFamily: 'Figtree', fontSize: 15),
-        ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(88, 46),
+        textStyle: buttonText,
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: accent,
-        foregroundColor: onAccent,
-        shape: const StadiumBorder(),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(88, 46),
+        foregroundColor: cream,
+        side: const BorderSide(color: muted),
+        textStyle: buttonText,
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: light ? Colors.white : const Color(0xFF1C182B),
-        indicatorColor: light ? Vibe.food.color : const Color(0xFF3A3357),
-        iconTheme: WidgetStatePropertyAll(
-          IconThemeData(color: colors.onSurface),
-        ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: mint,
+        textStyle: buttonText.copyWith(fontSize: 14),
       ),
-      inputDecorationTheme: InputDecorationThemeData(
-        filled: true,
-        fillColor: light ? Colors.white : const Color(0xFF211C33),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: colors.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: colors.outlineVariant),
-        ),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: panel,
+      hintStyle: const TextStyle(color: muted),
+      border: border(line),
+      enabledBorder: border(line),
+      focusedBorder: border(mint, 1.5),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: panel,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      snackBarTheme: const SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        shape: StadiumBorder(),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: panel,
+      titleTextStyle: heading(base.textTheme.titleLarge, 20),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: cream,
+      contentTextStyle: TextStyle(
+        fontFamily: appFont,
+        fontWeight: FontWeight.w600,
+        color: ink,
       ),
-    );
-  }
+      actionTextColor: deepGreen,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(18)),
+      ),
+    ),
+  );
 }

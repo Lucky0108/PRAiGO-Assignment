@@ -14,6 +14,8 @@ void main() {
     final field = find.widgetWithText(TextField, label);
     await tester.ensureVisible(field);
     await tester.enterText(field, text);
+    // The page scrolls to keep the cursor in view. Let that finish first.
+    await tester.pumpAndSettle();
   }
 
   Future<void> save(WidgetTester tester) async {
@@ -26,6 +28,7 @@ void main() {
     await openProfile(tester);
 
     await fill(tester, 'Name', ' Lakshay ');
+    await fill(tester, 'University or college', 'IIT Delhi');
     await fill(tester, 'Age', '21');
     await tapOn(tester, find.text('Man'));
     await fill(tester, 'Class or course', 'CSE');
@@ -33,10 +36,48 @@ void main() {
     await save(tester);
 
     expect(profiles.saved!.name, 'Lakshay');
+    expect(profiles.saved!.university, 'IIT Delhi');
     expect(profiles.saved!.age, 21);
     expect(profiles.saved!.gender, 'Man');
     expect(profiles.saved!.course, 'CSE');
     expect(profiles.saved!.year, '3rd year');
+  });
+
+  testWidgets('suggests universities as you type, and takes any other', (
+    tester,
+  ) async {
+    final profiles = FakeProfileStore();
+    await openApp(tester, [hangout()], profiles: profiles);
+    await openProfile(tester);
+    await fill(tester, 'Name', 'Lakshay');
+
+    await fill(tester, 'University or college', 'delhi univ');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delhi University').last);
+    await save(tester);
+    expect(profiles.saved!.university, 'Delhi University');
+    expect(find.text('Saved'), findsOneWidget);
+
+    await fill(tester, 'University or college', 'My Local College');
+    await save(tester);
+    expect(profiles.saved!.university, 'My Local College');
+  });
+
+  testWidgets('your university shows above the feed', (tester) async {
+    await openApp(
+      tester,
+      [hangout()],
+      profiles: FakeProfileStore(
+        const Profile(name: 'Lakshay', university: 'IIT Delhi'),
+      ),
+    );
+    expect(find.text('IIT Delhi'), findsWidgets);
+  });
+
+  testWidgets('without one, the feed leads you to add it', (tester) async {
+    await openApp(tester, [hangout()]);
+    await tapOn(tester, find.text('Add your university'));
+    expect(find.text('Save profile'), findsOneWidget);
   });
 
   testWidgets('needs a name and a sensible age', (tester) async {

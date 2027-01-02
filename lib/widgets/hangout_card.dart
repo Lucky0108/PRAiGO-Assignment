@@ -81,7 +81,7 @@ class SpotsLeft extends StatelessWidget {
           hangout.host == me
               ? "You're hosting"
               : '${hangout.host.name} is hosting',
-          style: text.bodySmall?.copyWith(color: ink.withValues(alpha: 0.82)),
+          style: text.bodySmall?.copyWith(color: softInk),
         ),
       ],
     );
