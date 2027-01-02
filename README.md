@@ -21,34 +21,39 @@ so. Your changes are saved on the device.
 
 ## What it does
 
-- **Now:** hangouts starting in the next 6 hours, soonest first, with place, start
+- **Plans:** hangouts starting in the next 6 hours, soonest first, with place, start
   time and spots left. Filter by food, sport, study, chill or other.
-- **Start a hangout:** title, place, start time and group size, with a live preview
-  and shortcuts for the places used most in the past week.
-- **Join and leave:** spots update right away. Full, started or called-off
-  hangouts can't be joined. Leaving has an Undo.
+- **Start a plan:** title, place, start time and group size, with a live preview and
+  shortcuts for the places used most in the past week.
+- **Join and leave:** spots update right away. Full, started or called-off plans
+  can't be joined. Leaving has an Undo.
 
 Additions that weren't in the brief:
 
+- **Ideas:** things people feel like doing that have no time or place yet. Swipe to
+  show interest. Once enough people are in, any of them can make it a plan.
 - **Details page:** who's going, with their class and year.
-- **Edit or call off:** the host can change a hangout without losing the people who
+- **Edit or call off:** the host can change a plan without losing the people who
   joined. They can't make it smaller than the group that's already in.
-- **My hangouts:** what's coming up and everything you've been to. "Again" starts a
+- **Your plans:** what's coming up and everything you've been to. "Again" starts a
   new one with the same details.
-- **Profile:** name, class, year and a line about you are shared. Age and gender
-  are optional and stay on your phone.
+- **Profile:** name, university, class, year and a line about you are shared. Age and
+  gender are optional and stay on your phone.
 - **Clash warning** when two plans start within 30 minutes of each other.
 - **"You're going"** at the top of the feed until 30 minutes after the start, for
   anyone running late.
 - An optional "how will they find you" line, such as "table by the window".
 
+The look and the split between ideas and plans follow PRAiGO's own app and website.
+The icon, drawings and code are made for this project.
+
 ## How the code is organised
 
 | Folder | What's in it |
 | --- | --- |
-| `lib/models` | Hangouts, the profile, and the rules for joining, leaving and creating. Plain Dart. |
+| `lib/models` | Hangouts, ideas, the profile, and the rules for joining, leaving and creating. Plain Dart. |
 | `lib/data` | Saving to the device, and the sample campus. |
-| `lib/state` | Riverpod. `HangoutsNotifier` is the only thing that changes hangouts. |
+| `lib/state` | Riverpod. `HangoutsNotifier` is the only thing that changes hangouts, and `IdeasNotifier` the only thing that changes ideas. |
 | `lib/screens`, `lib/widgets` | What you see. Colours and pictures are in `look.dart`. |
 
 - **One source of truth.** The notifier holds the list of hangouts. The feed, your
@@ -67,9 +72,8 @@ Additions that weren't in the brief:
 With a real backend, the server would need to make the final check on the last
 spot, because two phones can tap Join at the same moment.
 
-Fonts are [Gabarito](https://github.com/naipefoundry/gabarito) and
-[Figtree](https://github.com/erikdkennedy/figtree), both under the SIL Open Font
-License. The licences are in `assets/fonts`.
+The font is [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), under
+the SIL Open Font License. The licence is in `assets/fonts`.
 
 ## Product note
 
