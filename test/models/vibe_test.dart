@@ -1,4 +1,4 @@
-import 'package:campus_hangouts/data/sample_hangouts.dart';
+import 'package:campus_hangouts/data/sample_campus.dart';
 import 'package:campus_hangouts/models/vibe.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,8 +29,15 @@ void main() {
     expect(vibeOf('Surprise!'), Vibe.other);
   });
 
+  test('knows everyday words students would use', () {
+    expect(vibeOf('Netflix'), Vibe.chill);
+    expect(vibeOf('Samosa'), Vibe.food);
+    expect(vibeOf('Bike ride'), Vibe.sport);
+    expect(vibeOf('Placement prep'), Vibe.study);
+  });
+
   test('recognises every plan in the sample week', () {
-    for (final hangout in sampleWeek(now, me)) {
+    for (final hangout in const SampleCampus().firstWeek(now, me)) {
       expect(vibeOf(hangout.title), isNot(Vibe.other), reason: hangout.title);
     }
   });

@@ -1,3 +1,4 @@
+import 'package:campus_hangouts/data/sample_campus.dart';
 import 'package:campus_hangouts/models/hangout.dart';
 import 'package:campus_hangouts/models/hangout_draft.dart';
 import 'package:campus_hangouts/state/hangouts_notifier.dart';
@@ -13,11 +14,15 @@ void main() {
 
   setUp(() => clock = now);
 
-  Future<ProviderContainer> start(List<Hangout>? saved) async {
+  Future<ProviderContainer> start(
+    List<Hangout>? saved, {
+    SampleCampus campus = const QuietCampus(),
+  }) async {
     store = FakeStore(saved);
     final container = ProviderContainer.test(
       overrides: [
         hangoutStoreProvider.overrideWithValue(store),
+        sampleCampusProvider.overrideWithValue(campus),
         clockProvider.overrideWithValue(() => clock),
         currentStudentProvider.overrideWithValue(me),
       ],
@@ -32,7 +37,6 @@ void main() {
       .requireValue
       .singleWhere((h) => h.id == id);
 
-  // Something else coming up, so the sample top-up stays out of the way.
   final other = hangout(id: 'other', startsIn: const Duration(hours: 2));
 
   group('joining', () {
@@ -160,26 +164,100 @@ void main() {
     });
   });
 
+  group('editing', () {
+    HangoutDraft move(Hangout from, {int maxPeople = 5}) => HangoutDraft(
+      title: from.title,
+      place: ' Coffee Kiosk ',
+      startsAt: now.add(const Duration(hours: 1)),
+      maxPeople: maxPeople,
+      alreadyGoing: from.going.length,
+    );
+
+    test('changes the details and keeps everyone who joined', () async {
+      final mine = hangout(going: [me, priya]);
+      final container = await start([mine, other]);
+
+      final saved = await container
+          .read(hangoutsProvider.notifier)
+          .edit('chai', move(mine));
+
+      expect(saved, isTrue);
+      final edited = find(container, 'chai');
+      expect(edited.place, 'Coffee Kiosk');
+      expect(edited.startsAt, now.add(const Duration(hours: 1)));
+      expect(edited.maxPeople, 5);
+      expect(edited.going, [me, priya]);
+    });
+
+    test("is refused for someone else's hangout", () async {
+      final container = await start([hangout(), other]);
+      final saved = await container
+          .read(hangoutsProvider.notifier)
+          .edit('chai', move(hangout()));
+      expect(saved, isFalse);
+      expect(find(container, 'chai').place, 'Main Canteen');
+    });
+
+    test('checks the group size against who is going right now', () async {
+      // Two people joined while the host had the form open.
+      final container = await start([
+        hangout(going: [me, priya, arjun]),
+        other,
+      ]);
+      final saved = await container
+          .read(hangoutsProvider.notifier)
+          .edit('chai', move(hangout(going: [me]), maxPeople: 2));
+      expect(saved, isFalse);
+    });
+  });
+
   group('cancelling', () {
-    test('removes your own hangout', () async {
+    test('marks your own hangout as called off and keeps it', () async {
       final container = await start([
         hangout(going: [me]),
         other,
       ]);
       await container.read(hangoutsProvider.notifier).cancel('chai');
-      expect(container.read(hangoutsProvider).requireValue, [other]);
+      expect(find(container, 'chai').calledOff, isTrue);
     });
 
     test("leaves someone else's hangout alone", () async {
       final container = await start([hangout(), other]);
       await container.read(hangoutsProvider.notifier).cancel('chai');
-      expect(container.read(hangoutsProvider).requireValue, hasLength(2));
+      expect(find(container, 'chai').calledOff, isFalse);
+    });
+  });
+
+  group('when the phone cannot save', () {
+    test('the change still shows and the student is told', () async {
+      final container = await start([hangout(), other]);
+      store.failSaves = true;
+
+      final block = await container
+          .read(hangoutsProvider.notifier)
+          .join('chai');
+
+      expect(block, isNull);
+      expect(find(container, 'chai').isGoing(me), isTrue);
+      expect(container.read(saveFailedProvider), isTrue);
+    });
+
+    test('trying again saves everything and clears the warning', () async {
+      final container = await start([hangout(), other]);
+      store.failSaves = true;
+      await container.read(hangoutsProvider.notifier).join('chai');
+
+      store.failSaves = false;
+      await container.read(hangoutsProvider.notifier).saveAgain();
+
+      expect(container.read(saveFailedProvider), isFalse);
+      expect(store.saved!.first.isGoing(me), isTrue);
     });
   });
 
   group('starting up', () {
     test('the first launch gets the sample week and saves it', () async {
-      final container = await start(null);
+      final container = await start(null, campus: const SampleCampus());
       expect(
         container.read(hangoutsProvider).requireValue.length,
         greaterThan(20),
@@ -188,7 +266,7 @@ void main() {
     });
 
     test('new plans appear if the app stays open until they run out', () async {
-      final container = await start([hangout()]);
+      final container = await start([hangout()], campus: const SampleCampus());
       clock = now.add(const Duration(hours: 1));
 
       container.read(nowProvider.notifier).refresh();

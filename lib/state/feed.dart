@@ -37,6 +37,15 @@ final plansProvider = Provider<List<Hangout>>((ref) {
   );
 });
 
+final historyProvider = Provider<List<Hangout>>((ref) {
+  final hangouts = ref.watch(hangoutsProvider).value ?? const [];
+  return historyOf(
+    hangouts,
+    ref.watch(currentStudentProvider),
+    ref.watch(nowProvider),
+  );
+});
+
 final popularPlacesProvider = Provider<List<String>>((ref) {
   return popularPlacesOf(ref.watch(hangoutsProvider).value ?? const []);
 });
@@ -52,7 +61,9 @@ int compareForFeed(Hangout a, Hangout b) => a.startsAt.compareTo(b.startsAt);
 List<Hangout> feedOf(List<Hangout> hangouts, DateTime now) {
   final end = now.add(feedWindow);
   return hangouts
-      .where((h) => !h.hasStarted(now) && !h.startsAt.isAfter(end))
+      .where(
+        (h) => !h.calledOff && !h.hasStarted(now) && !h.startsAt.isAfter(end),
+      )
       .toList()
     ..sort(compareForFeed);
 }
@@ -60,15 +71,55 @@ List<Hangout> feedOf(List<Hangout> hangouts, DateTime now) {
 /// Only the plans of one kind, or all of them when [vibe] is null.
 List<Hangout> filterFeed(List<Hangout> feed, Vibe? vibe) => vibe == null
     ? feed
-    : feed.where((hangout) => vibeOf(hangout.title) == vibe).toList();
+    : feed.where((hangout) => hangout.vibe == vibe).toList();
 
 /// What [me] is going to, including anything that started a moment ago.
 List<Hangout> plansOf(List<Hangout> hangouts, Student me, DateTime now) {
   final cutoff = now.subtract(latecomerWindow);
   return hangouts
-      .where((h) => h.isGoing(me) && h.startsAt.isAfter(cutoff))
+      .where((h) => h.isGoing(me) && !h.calledOff && h.startsAt.isAfter(cutoff))
       .toList()
     ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+}
+
+/// What [me] went to, hosted or called off, newest first. A plan moves here
+/// at the moment it leaves [plansOf].
+List<Hangout> historyOf(List<Hangout> hangouts, Student me, DateTime now) {
+  final cutoff = now.subtract(latecomerWindow);
+  return hangouts
+      .where(
+        (h) => h.isGoing(me) && (h.calledOff || !h.startsAt.isAfter(cutoff)),
+      )
+      .toList()
+    ..sort((a, b) => b.startsAt.compareTo(a.startsAt));
+}
+
+/// Two plans this close together probably can't both happen.
+const clashWindow = Duration(minutes: 30);
+
+/// The plan in [plans] that starts around the same time, or null.
+Hangout? clashWith(
+  DateTime startsAt,
+  List<Hangout> plans, {
+  String? ignoreId,
+}) => plans
+    .where(
+      (plan) =>
+          plan.id != ignoreId &&
+          plan.startsAt.difference(startsAt).abs() <= clashWindow,
+    )
+    .firstOrNull;
+
+/// A line for each person who joined a hangout that [me] is hosting.
+List<String> newGuests(List<Hangout> before, List<Hangout> after, Student me) {
+  final earlier = {for (final hangout in before) hangout.id: hangout};
+  return [
+    for (final hangout in after)
+      if (hangout.host == me)
+        for (final student in hangout.going)
+          if (!(earlier[hangout.id]?.isGoing(student) ?? true))
+            '${student.name} joined ${hangout.title}',
+  ];
 }
 
 /// The places used most over the past week, offered as shortcuts.

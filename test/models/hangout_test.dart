@@ -1,4 +1,5 @@
 import 'package:campus_hangouts/models/hangout.dart';
+import 'package:campus_hangouts/models/vibe.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
@@ -68,6 +69,46 @@ void main() {
     });
   });
 
+  test('nobody can join a hangout that was called off', () {
+    final off = hangout().copyWith(calledOff: true);
+    expect(off.joinBlock(me, now), JoinBlock.calledOff);
+  });
+
+  group('editing', () {
+    test('is for the host, until it starts', () {
+      expect(hangout(going: [me]).canEdit(me, now), isTrue);
+      expect(hangout(going: [priya, me]).canEdit(me, now), isFalse);
+      final started = hangout(startsIn: Duration.zero, going: [me]);
+      expect(started.canEdit(me, now), isFalse);
+    });
+  });
+
+  group('the kind of plan', () {
+    test('comes from the title until the host picks one', () {
+      expect(hangout(title: 'Chai').vibe, Vibe.food);
+      final picked = hangout(title: 'Chai').copyWith(chosenVibe: Vibe.study);
+      expect(picked.vibe, Vibe.study);
+    });
+  });
+
+  test('opens hangouts saved by the first version of the app', () {
+    final old = {
+      'id': 'chai',
+      'title': 'Chai break',
+      'place': 'Main Canteen',
+      'findUs': '',
+      'startsAt': now.toIso8601String(),
+      'maxPeople': 4,
+      'going': [
+        {'id': 'priya', 'name': 'Priya'},
+      ],
+    };
+    final loaded = Hangout.fromJson(old);
+    expect(loaded.calledOff, isFalse);
+    expect(loaded.chosenVibe, isNull);
+    expect(loaded.host.details, '');
+  });
+
   test('survives being turned into JSON and back', () {
     final original = Hangout(
       id: 'chai',
@@ -76,13 +117,21 @@ void main() {
       findUs: 'Table by the window',
       startsAt: now,
       maxPeople: 4,
-      going: const [priya, me],
+      going: const [
+        Student(id: 'priya', name: 'Priya', details: 'Design, 3rd year'),
+        me,
+      ],
+      chosenVibe: Vibe.study,
+      calledOff: true,
     );
 
     final copy = Hangout.fromJson(original.toJson());
 
     expect(copy.toJson(), original.toJson());
     expect(copy.startsAt, now);
+    expect(copy.host.details, 'Design, 3rd year');
+    expect(copy.vibe, Vibe.study);
+    expect(copy.calledOff, isTrue);
     expect(copy.host, priya);
     expect(copy.isGoing(me), isTrue);
   });

@@ -76,6 +76,70 @@ void main() {
     });
   });
 
+  test('a hangout that was called off leaves the feed and your plans', () {
+    final off = hangout(going: [me, priya]).copyWith(calledOff: true);
+    expect(feedOf([off], now), isEmpty);
+    expect(plansOf([off], me, now), isEmpty);
+  });
+
+  group('history', () {
+    test('has what you went to or hosted, newest first', () {
+      final history = historyOf(
+        [
+          hangout(id: 'old', startsIn: minute * -3000, going: [me]),
+          hangout(id: 'recent', startsIn: minute * -60, going: [priya, me]),
+          hangout(id: 'notMine', startsIn: minute * -60),
+          hangout(id: 'upcoming', going: [me]),
+        ],
+        me,
+        now,
+      );
+      expect(ids(history), ['recent', 'old']);
+    });
+
+    test('picks up a plan exactly when it leaves your plans', () {
+      final justOver = hangout(startsIn: minute * -30, going: [me]);
+      expect(plansOf([justOver], me, now), isEmpty);
+      expect(ids(historyOf([justOver], me, now)), ['chai']);
+    });
+
+    test('keeps one that was called off, even before its start time', () {
+      final off = hangout(going: [me]).copyWith(calledOff: true);
+      expect(ids(historyOf([off], me, now)), ['chai']);
+    });
+  });
+
+  group('clashes', () {
+    final chai = hangout(id: 'chai', going: [priya, me]);
+
+    test('finds a plan of yours that starts within 30 minutes', () {
+      final football = hangout(id: 'football', startsIn: minute * 50);
+      expect(clashWith(football.startsAt, [chai])?.id, 'chai');
+    });
+
+    test('is fine with plans further apart', () {
+      final later = hangout(id: 'later', startsIn: minute * 51);
+      expect(clashWith(later.startsAt, [chai]), isNull);
+    });
+
+    test('a hangout never clashes with itself', () {
+      expect(clashWith(chai.startsAt, [chai], ignoreId: 'chai'), isNull);
+    });
+  });
+
+  test('spots who just joined a hangout you host', () {
+    final before = [
+      hangout(id: 'mine', title: 'Chai', going: [me]),
+      hangout(id: 'theirs', going: [priya]),
+    ];
+    final after = [
+      hangout(id: 'mine', title: 'Chai', going: [me, arjun]),
+      hangout(id: 'theirs', going: [priya, meera]),
+    ];
+    expect(newGuests(before, after, me), ['Arjun joined Chai']);
+    expect(newGuests(after, after, me), isEmpty);
+  });
+
   test('popular places are the most used ones, busiest first', () {
     final places = popularPlacesOf([
       hangout(id: '1', place: 'Library'),

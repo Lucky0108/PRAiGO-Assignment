@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:campus_hangouts/data/hangout_store.dart';
+import 'package:campus_hangouts/data/sample_campus.dart';
 import 'package:campus_hangouts/models/hangout.dart';
 
 /// A fixed "now" so no test depends on the real clock.
@@ -36,6 +37,7 @@ class FakeStore implements HangoutStore {
   List<Hangout>? saved;
   int saveCount = 0;
   bool holdSaves = false;
+  bool failSaves = false;
 
   @override
   Future<List<Hangout>?> load() async => saved;
@@ -43,7 +45,24 @@ class FakeStore implements HangoutStore {
   @override
   Future<void> save(List<Hangout> hangouts) async {
     if (holdSaves) await Completer<void>().future;
+    if (failSaves) throw Exception('disk full');
     saved = hangouts;
     saveCount++;
   }
+}
+
+/// A campus where nobody else does anything, so a test sees only its own data.
+class QuietCampus extends SampleCampus {
+  const QuietCampus();
+
+  @override
+  List<Hangout> catchUp(List<Hangout> all, Student me, DateTime now) => all;
+
+  @override
+  List<Hangout> nextMove(
+    List<Hangout> all,
+    Student me,
+    DateTime now,
+    int step,
+  ) => all;
 }

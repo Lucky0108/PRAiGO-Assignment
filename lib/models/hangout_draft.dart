@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import 'vibe.dart';
+
 /// How far ahead the feed looks. New hangouts must start inside it too, so
 /// whatever a student creates always shows up in the feed.
 const feedWindow = Duration(hours: 6);
@@ -17,6 +21,8 @@ class HangoutDraft {
     required this.startsAt,
     required this.maxPeople,
     this.findUs = '',
+    this.chosenVibe,
+    this.alreadyGoing = 1,
   });
 
   final String title;
@@ -24,6 +30,17 @@ class HangoutDraft {
   final String findUs;
   final DateTime startsAt;
   final int maxPeople;
+
+  /// The kind the student picked, or null to go by the title.
+  final Vibe? chosenVibe;
+
+  /// How many people are in already. Just the host for a new hangout.
+  final int alreadyGoing;
+
+  Vibe get vibe => chosenVibe ?? vibeOf(title);
+
+  /// An edit can't make the group smaller than the people who have joined.
+  int get fewestPeople => max(minPeople, alreadyGoing);
 
   String? get titleError {
     if (title.trim().isEmpty) return 'Say what the plan is';
@@ -45,7 +62,7 @@ class HangoutDraft {
       titleError == null &&
       placeError == null &&
       startError(now) == null &&
-      maxPeople >= minPeople &&
+      maxPeople >= fewestPeople &&
       maxPeople <= maxPeopleLimit;
 }
 

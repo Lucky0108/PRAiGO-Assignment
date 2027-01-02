@@ -45,6 +45,19 @@ void main() {
     expect(draft(maxPeople: 31).isValid(now), isFalse);
   });
 
+  test('an edit cannot make the group smaller than who is already in', () {
+    final full = hangout(maxPeople: 4, going: [me, priya, arjun]);
+    HangoutDraft shrinkTo(int people) => HangoutDraft(
+      title: full.title,
+      place: full.place,
+      startsAt: full.startsAt,
+      maxPeople: people,
+      alreadyGoing: full.going.length,
+    );
+    expect(shrinkTo(2).isValid(now), isFalse);
+    expect(shrinkTo(3).isValid(now), isTrue);
+  });
+
   group('a picked clock time', () {
     test('means today when it is still to come', () {
       expect(nextTimeAt(17, 30, now), DateTime(2027, 1, 15, 17, 30));
