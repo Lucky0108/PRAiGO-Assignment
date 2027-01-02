@@ -44,7 +44,7 @@ class YourPlans extends ConsumerWidget {
                 for (final plan in plans)
                   PlanRow(
                     plan,
-                    title: '${plan.title} ${startLabel(plan.startsAt, now)}',
+                    title: '${plan.title}, ${startLabel(plan.startsAt, now)}',
                     lines: [placeLine(plan)],
                     color: Colors.white,
                   ),
