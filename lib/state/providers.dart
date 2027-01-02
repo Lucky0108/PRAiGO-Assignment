@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/hangout_store.dart';
+import '../data/idea_store.dart';
 import '../data/profile_store.dart';
 import '../data/sample_campus.dart';
 import '../models/hangout.dart';
@@ -13,6 +14,8 @@ import 'profile_notifier.dart';
 final hangoutStoreProvider = Provider<HangoutStore>(
   (ref) => PhoneHangoutStore(),
 );
+
+final ideaStoreProvider = Provider<IdeaStore>((ref) => PhoneIdeaStore());
 
 final profileStoreProvider = Provider<ProfileStore>(
   (ref) => PhoneProfileStore(),

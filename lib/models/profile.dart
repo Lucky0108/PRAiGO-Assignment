@@ -19,6 +19,7 @@ class Profile {
     this.name = '',
     this.age,
     this.gender,
+    this.university = '',
     this.course = '',
     this.year,
     this.about = '',
@@ -28,6 +29,8 @@ class Profile {
     name: json['name'] as String,
     age: json['age'] as int?,
     gender: json['gender'] as String?,
+    // This came later, so older saved data doesn't have it.
+    university: json['university'] as String? ?? '',
     course: json['course'] as String,
     year: json['year'] as String?,
     about: json['about'] as String,
@@ -36,6 +39,7 @@ class Profile {
   final String name;
   final int? age;
   final String? gender;
+  final String university;
 
   /// Class or course, such as "CSE".
   final String course;
@@ -53,6 +57,7 @@ class Profile {
     name: hasName ? name : 'You',
     details: [
       [if (course.isNotEmpty) course, ?year].join(', '),
+      university,
       about,
     ].where((part) => part.isNotEmpty).join(' · '),
   );
@@ -72,6 +77,7 @@ class Profile {
     'name': name,
     'age': age,
     'gender': gender,
+    'university': university,
     'course': course,
     'year': year,
     'about': about,

@@ -1,4 +1,5 @@
 import '../models/hangout.dart';
+import '../models/idea.dart';
 import 'sample_activities.dart';
 
 /// Stands in for everyone else on campus, because there is no backend yet.
@@ -92,6 +93,41 @@ class SampleCampus {
     return [
       for (final other in all)
         if (other.id == changed.id) changed else other,
+    ];
+  }
+
+  /// Things people feel like doing but haven't planned yet.
+  List<Idea> firstIdeas() => [
+    for (final (index, idea) in sampleIdeas.indexed)
+      Idea(
+        id: 'sample-idea-$index',
+        title: idea.title,
+        needed: idea.needed,
+        interested: [
+          for (var i = 0; i < idea.interested; i++)
+            students[(index * 2 + i) % students.length],
+        ],
+      ),
+  ];
+
+  /// Another student shows interest in something, mostly in what you like.
+  ///
+  /// Ideas you haven't answered are left one person short, so that your answer
+  /// can be the one that makes it happen.
+  List<Idea> nextIdeaMove(List<Idea> all, Student me, int step) {
+    final yours = all.where((i) => i.isInterested(me) && !i.isReady).toList();
+    final others = all
+        .where((i) => !i.isInterested(me) && i.stillNeeded > 1)
+        .toList();
+    final options = step.isEven ? yours : others;
+    if (options.isEmpty) return all;
+    final idea = options[(step ~/ 2) % options.length];
+    final newcomers = students.where((s) => !idea.isInterested(s)).toList();
+    if (newcomers.isEmpty) return all;
+    final changed = idea.withInterest(newcomers[step % newcomers.length]);
+    return [
+      for (final other in all)
+        if (other.id == idea.id) changed else other,
     ];
   }
 

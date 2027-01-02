@@ -7,7 +7,7 @@ final _words =
     [
           (
             Vibe.study,
-            'study|studying|library|exam|assignment|homework|maths?|physics|chemistry|lab|dsa|coding|code|project|interviews?|revision|notes|reading|placements?|gate prep|hackathon|presentation|thesis|quiz',
+            'study|studying|library|exam|assignment|homework|maths?|physics|chemistry|lab|dsa|coding|code|project|interviews?|revision|notes|reading|placements?|gate prep|hackathon|presentation|book|thesis|quiz',
           ),
           (
             Vibe.sport,
@@ -15,11 +15,11 @@ final _words =
           ),
           (
             Vibe.chill,
-            'games?|chess|carrom|ludo|cards|uno|movies?|film|music|guitar|singing|jam|mic|dance|sketch|sketching|painting|stargazing|photography|netflix|series|anime|fifa|poker|gaming|party|karaoke|jamming|shopping|gossip',
+            'games?|catan|chess|carrom|ludo|cards|uno|movies?|film|music|guitar|singing|jam|mic|dance|sketch|sketching|painting|stargazing|photography|netflix|series|anime|fifa|poker|gaming|party|karaoke|jamming|shopping|gossip|thrift|derby|screening',
           ),
           (
             Vibe.food,
-            'chai|tea|coffee|breakfast|lunch|dinner|snacks?|food|momos|maggi|poha|dosa|pizza|biryani|ice cream|cake|eat|eating|samosas?|juice|maggie|noodles|burgers?|rolls?|thali|paratha|canteen|mess',
+            'chai|tea|coffee|breakfast|lunch|dinner|snacks?|food|momos|maggi|poha|dosa|pizza|biryani|ice cream|cake|eat|eating|samosas?|juice|maggie|noodles|cook|cooking|burgers?|rolls?|thali|paratha|canteen|mess',
           ),
           (Vibe.sport, 'run|running|jog|jogging|match'),
           (Vibe.chill, 'walk|hang|chill|sunset|picnic'),

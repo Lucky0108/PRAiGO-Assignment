@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:campus_hangouts/data/hangout_store.dart';
+import 'package:campus_hangouts/data/idea_store.dart';
 import 'package:campus_hangouts/data/profile_store.dart';
 import 'package:campus_hangouts/data/sample_campus.dart';
 import 'package:campus_hangouts/models/hangout.dart';
+import 'package:campus_hangouts/models/idea.dart';
 import 'package:campus_hangouts/models/profile.dart';
 
 /// A fixed "now" so no test depends on the real clock.
@@ -31,6 +33,13 @@ Hangout hangout({
     going: going,
   );
 }
+
+Idea idea({
+  String id = 'idea',
+  String title = 'Catan night',
+  int needed = 4,
+  List<Student> interested = const [priya],
+}) => Idea(id: id, title: title, needed: needed, interested: interested);
 
 /// Keeps hangouts in memory and can pretend that saving is slow.
 class FakeStore implements HangoutStore {
@@ -67,6 +76,21 @@ class QuietCampus extends SampleCampus {
     DateTime now,
     int step,
   ) => all;
+
+  @override
+  List<Idea> nextIdeaMove(List<Idea> all, Student me, int step) => all;
+}
+
+class FakeIdeaStore implements IdeaStore {
+  FakeIdeaStore([this.saved = const []]);
+
+  List<Idea>? saved;
+
+  @override
+  Future<List<Idea>?> load() async => saved;
+
+  @override
+  Future<void> save(List<Idea> ideas) async => saved = ideas;
 }
 
 class FakeProfileStore implements ProfileStore {

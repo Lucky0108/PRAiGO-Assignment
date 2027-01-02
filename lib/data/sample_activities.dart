@@ -198,6 +198,21 @@ List<Activity> activitiesAt(DateTime time) => switch (time.hour) {
   _ => _night,
 };
 
+typedef SampleIdea = ({String title, int needed, int interested});
+
+const sampleIdeas = <SampleIdea>[
+  (title: 'Catan night, beginners welcome', needed: 4, interested: 3),
+  (title: 'Sunrise run, then poha', needed: 3, interested: 1),
+  (title: 'Learn to cook one proper dinner', needed: 5, interested: 3),
+  (title: 'Jam session. I play bad bass', needed: 4, interested: 2),
+  (title: 'Mock interviews before placements', needed: 4, interested: 3),
+  (title: 'Old city photo walk', needed: 5, interested: 2),
+  (title: 'Watch the derby somewhere loud', needed: 6, interested: 4),
+  (title: 'Thrift shopping on Saturday', needed: 3, interested: 2),
+  (title: 'Finish one book together', needed: 4, interested: 1),
+  (title: 'Night cycling when it cools down', needed: 5, interested: 3),
+];
+
 const students = [
   Student(id: 'priya', name: 'Priya', details: 'Design, 3rd year'),
   Student(id: 'arjun', name: 'Arjun', details: 'Mechanical, 2nd year'),
